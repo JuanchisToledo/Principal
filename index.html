@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de herramientas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--surface:#fff;--ink:#16202e;--muted:#5a6678;--line:#d8dee8;--blue:#3b4fd8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141c;--surface:#171e29;--ink:#e8edf4;--muted:#93a0b3;--line:#2a3342;--blue:#8c9bff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px 0;min-height:60px}
+.top img{width:30px;height:30px;border-radius:50%}
+button,.btn{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.92rem}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.sm{padding:3px 10px;font-size:.8rem}
+h1{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:clamp(2.4rem,7vw,4rem);line-height:1;margin:10px 0 12px;letter-spacing:-.03em}
+.lead{color:var(--muted);max-width:52ch;margin:0 0 24px}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 18px}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.05rem;padding:10px 0;outline:none;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section{margin:38px 0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 12px;border-bottom:3px solid var(--accent);padding-bottom:8px;margin-bottom:14px}
+.sec-head h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1.6rem;margin:0;color:var(--accent)}
+.sec-head p{margin:0;color:var(--muted);font-size:.95rem;flex:1}
+.tools{display:grid;gap:12px}
+.tool{position:relative;display:grid;grid-template-columns:56px 1fr;gap:16px;background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--accent);border-radius:14px;padding:18px;color:inherit;text-decoration:none}
+.tool:hover{border-color:var(--accent)}
+.ico{font-size:2rem;width:56px;height:56px;display:grid;place-items:center;border-radius:12px;background:var(--bg)}
+.tool h3{margin:0 0 4px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1.15rem}
+.tool p{margin:0 0 10px;color:var(--muted);font-size:.97rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:.8rem;color:var(--muted);background:var(--bg);border-radius:6px;padding:2px 8px}
+.adm{display:flex;gap:6px;margin-top:10px}
+.empty{display:none;text-align:center;color:var(--muted);padding:40px 0}
+footer{padding:26px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer button{border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+dialog{border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);width:min(480px,92vw);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{margin:0 0 12px;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+label{display:block;font-size:.88rem;color:var(--muted);margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#msg{font-size:.9rem;margin-top:10px;color:var(--muted);white-space:pre-wrap}
+@media (max-width:520px){.tool{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>Taller de herramientas</h1>
+  <p class="lead">Herramientas web para estudiar, diseñar y manejar tu emprendimiento.</p>
+  <label class="search" style="margin:0"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar herramienta…" aria-label="Buscar herramienta" autocomplete="off"></label>
+  <div class="chips" id="chips"></div>
+  <main id="main"></main>
+  <p class="empty" id="empty">No encontramos ninguna herramienta con esa búsqueda.</p>
+  <footer><span>Más herramientas en camino.</span><button id="adminBtn" type="button">Administrar</button></footer>
+</div>
+
+<dialog id="dCfg"><form method="dialog" id="fCfg">
+  <h3>Modo administrador</h3>
+  <label>Usuario de GitHub</label><input id="cOwner" required>
+  <label>Repositorio</label><input id="cRepo" required>
+  <label>Rama</label><input id="cBranch" value="main" required>
+  <label>Token de GitHub (se guarda solo en este navegador)</label><input id="cToken" type="password" required>
+  <div class="row"><button type="button" id="cOut">Salir del modo admin</button><button type="button" onclick="dCfg.close()">Cancelar</button><button class="pri">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dTool"><form id="fTool">
+  <h3 id="tTitle">Agregar herramienta</h3>
+  <label>Sección</label><select id="tSec"></select>
+  <label>Título</label><input id="tName" required>
+  <label>Ícono (un emoji)</label><input id="tIcon" value="🧰" maxlength="4" required>
+  <label>Descripción corta</label><textarea id="tDesc" rows="2"></textarea>
+  <label>Etiquetas (separadas por coma)</label><input id="tTags">
+  <label>Archivos de la app (index.html y los demás: manifest, íconos…)</label><input id="tFiles" type="file" multiple>
+  <label>O link externo (si la app ya está publicada en otra dirección)</label><input id="tUrl" type="url" placeholder="https://…">
+  <div id="msg"></div>
+  <div class="row"><button type="button" onclick="dTool.close()">Cancelar</button><button class="pri" id="tSave">Guardar</button></div>
+</form></dialog>
+
+<script>
+const $=id=>document.getElementById(id), LS=localStorage;
+const cfg=()=>JSON.parse(LS.getItem('gh')||'null');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';
+const enc=s=>btoa(unescape(encodeURIComponent(s)));
+const dec=b=>decodeURIComponent(escape(atob(b.replace(/\n/g,''))));
+const COLORS=['#1f6f5c','#3b4fd8','#b5541c','#a1356b','#6b5b00','#0b6e8a'];
+let DATA={sections:[],tools:[]}, active='todas', editing=null;
+
+async function load(){try{DATA=await (await fetch('data.json?'+Date.now())).json()}catch(e){}render()}
+
+function render(){
+  const adm=!!cfg(), t=norm($('q').value.trim()); let html='',n=0;
+  $('chips').innerHTML=[['todas','Todas'],...DATA.sections.map(s=>[s.id,s.name])].map(([k,l])=>`<button class="chip" data-s="${esc(k)}" aria-pressed="${k===active}">${esc(l)}</button>`).join('')+(adm?'<button class="chip" id="newSec">+ Sección</button>':'');
+  for(const s of DATA.sections){
+    if(active!=='todas'&&active!==s.id)continue;
+    const list=DATA.tools.filter(x=>x.section===s.id&&(!t||norm([x.name,x.desc,...(x.tags||[])].join(' ')).includes(t)));
+    if(!list.length&&!(adm&&!t))continue; n+=list.length;
+    html+=`<section style="--accent:${esc(s.color)}"><div class="sec-head"><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p>`+
+      (adm?`<button class="sm" data-add="${esc(s.id)}">+ Herramienta</button><button class="sm" data-delsec="${esc(s.id)}">Borrar sección</button>`:'')+`</div><div class="tools">`+
+      list.map(x=>`<div class="tool"><div class="ico" aria-hidden="true">${esc(x.icon)}</div><div><h3><a href="${esc(x.url)}" style="color:inherit;text-decoration:none">${esc(x.name)}</a></h3><p>${esc(x.desc)}</p><div class="tags">${(x.tags||[]).map(g=>`<span>${esc(g)}</span>`).join('')}</div>`+
+      `<div class="adm"><a class="btn sm" href="${esc(x.url)}" style="text-decoration:none">Abrir</a>${adm?`<button class="sm" data-edit="${esc(x.id)}">Editar</button><button class="sm" data-del="${esc(x.id)}">Quitar</button>`:''}</div></div></div>`).join('')+`</div></section>`;
+  }
+  $('main').innerHTML=html; $('empty').style.display=(n||adm)?'none':'block';
+}
+
+/* ---------- GitHub ---------- */
+const H=()=>({Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json'});
+const API=p=>{const c=cfg();return `https://api.github.com/repos/${c.owner}/${c.repo}/contents/${p}`};
+async function ghGet(p){const r=await fetch(API(p)+'?ref='+cfg().branch+'&t='+Date.now(),{headers:H()});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub: '+r.status+' '+(await r.text()).slice(0,200));return r.json()}
+async function ghPut(p,b64,msg){const cur=await ghGet(p);const r=await fetch(API(p),{method:'PUT',headers:H(),body:JSON.stringify({message:msg,content:b64,branch:cfg().branch,sha:cur?.sha})});if(!r.ok)throw new Error('GitHub: '+r.status+' '+(await r.text()).slice(0,200))}
+async function mutate(fn,msg){ // trae la última versión, aplica el cambio y la guarda
+  const cur=await ghGet('data.json'); if(cur)DATA=JSON.parse(dec(cur.content));
+  fn(DATA); await ghPut('data.json',enc(JSON.stringify(DATA,null,2)),msg); render();
+}
+const readB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+
+/* ---------- Eventos ---------- */
+$('q').oninput=render;
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.id==='newSec'){const name=prompt('Nombre de la sección');if(!name)return;const desc=prompt('Descripción corta')||'';
+    mutate(d=>d.sections.push({id:slug(name),name,desc,color:COLORS[d.sections.length%COLORS.length]}),'Nueva sección: '+name).catch(er=>alert(er.message));return}
+  active=b.dataset.s;render()};
+$('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add)openTool(null,b.dataset.add);
+  if(b.dataset.edit)openTool(DATA.tools.find(x=>x.id===b.dataset.edit));
+  if(b.dataset.del&&confirm('¿Quitar esta herramienta de la lista? (los archivos quedan en GitHub)'))mutate(d=>d.tools=d.tools.filter(x=>x.id!==b.dataset.del),'Quitar herramienta').catch(er=>alert(er.message));
+  if(b.dataset.delsec&&confirm('¿Borrar la sección y sacar sus herramientas de la lista?'))mutate(d=>{d.sections=d.sections.filter(x=>x.id!==b.dataset.delsec);d.tools=d.tools.filter(x=>x.section!==b.dataset.delsec)},'Borrar sección').catch(er=>alert(er.message))};
+
+$('adminBtn').onclick=()=>{const c=cfg()||{};$('cOwner').value=c.owner||'';$('cRepo').value=c.repo||'';$('cBranch').value=c.branch||'main';$('cToken').value=c.token||'';dCfg.showModal()};
+$('fCfg').onsubmit=()=>{LS.setItem('gh',JSON.stringify({owner:$('cOwner').value.trim(),repo:$('cRepo').value.trim(),branch:$('cBranch').value.trim(),token:$('cToken').value.trim()}));render()};
+$('cOut').onclick=()=>{LS.removeItem('gh');dCfg.close();render()};
+
+function openTool(t,sec){
+  editing=t; $('tTitle').textContent=t?'Editar herramienta':'Agregar herramienta'; $('msg').textContent='';
+  $('tSec').innerHTML=DATA.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  $('tSec').value=t?t.section:sec; $('tName').value=t?.name||''; $('tIcon').value=t?.icon||'🧰';
+  $('tDesc').value=t?.desc||''; $('tTags').value=(t?.tags||[]).join(', '); $('tFiles').value=''; $('tUrl').value=t&&/^https?:/.test(t.url)?t.url:'';
+  dTool.showModal();
+}
+$('fTool').onsubmit=async e=>{e.preventDefault();
+  const files=[...$('tFiles').files], ext=$('tUrl').value.trim(), msg=$('msg'); $('tSave').disabled=true;
+  try{
+    const section=$('tSec').value, name=$('tName').value.trim(), id=editing?.id||slug(name);
+    let url=ext||editing?.url||`${section}/${id}/`;
+    if(!ext&&files.length){
+      url=`${section}/${id}/`;
+      for(const [i,f] of files.entries()){
+        const fname=(files.length===1&&/\.html?$/i.test(f.name))?'index.html':f.name;
+        msg.textContent=`Subiendo ${i+1}/${files.length}: ${fname}…`; await ghPut(url+fname,await readB64(f),'Subir '+url+fname);
+      }
+    } else if(!ext&&!editing){throw new Error('Subí los archivos de la app o poné un link externo.')}
+    msg.textContent='Actualizando la lista…';
+    const item={id,section,icon:$('tIcon').value.trim(),name,desc:$('tDesc').value.trim(),tags:$('tTags').value.split(',').map(s=>s.trim()).filter(Boolean),url};
+    await mutate(d=>{const i=d.tools.findIndex(x=>x.id===id);i>=0?d.tools[i]=item:d.tools.push(item)},'Herramienta: '+name);
+    dTool.close(); alert('Listo. GitHub Pages tarda ~1 minuto en mostrar el cambio a todos.');
+  }catch(er){msg.textContent='Error: '+er.message}
+  $('tSave').disabled=false;
+};
+
+load();
+</script>
+</body>
+</html>

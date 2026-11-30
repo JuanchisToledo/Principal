@@ -1,0 +1,13 @@
+{
+  "sections": [
+    {"id":"estudio","name":"Estudio","desc":"Organizá tu tiempo y tus materias","color":"#1f6f5c"},
+    {"id":"diseno","name":"Diseño","desc":"Herramientas para crear y preparar archivos","color":"#3b4fd8"},
+    {"id":"negocios","name":"Negocios","desc":"Gestión para tu emprendimiento","color":"#b5541c"}
+  ],
+  "tools": [
+    {"id":"foco","section":"estudio","icon":"⏱️","name":"Foco Estudio","desc":"Cronómetro con métodos listos (Pomodoro, 50-10, 52-17) o uno propio. Organizá materias, temas y subtemas.","tags":["Pomodoro","Materias"],"url":"estudio/foco/"},
+    {"id":"texto-a-curvas","section":"diseno","icon":"🔤","name":"Texto a Curvas","desc":"Convertí texto a curvas en SVG ya fusionado, con tu tipografía, sin huecos ni soldar letra por letra.","tags":["SVG","Tipografía"],"url":"diseno/texto-a-curvas/"},
+    {"id":"tarjetas-diplomas","section":"diseno","icon":"🎓","name":"Tarjetas y Diplomas","desc":"Diseñá tarjetas y diplomas con plantillas, A4, A5 o tamaño propio. Descargá en SVG, PDF, PNG o JPG.","tags":["Plantillas","PDF"],"url":"diseno/tarjetas-diplomas/"},
+    {"id":"emprendimiento","section":"negocios","icon":"📊","name":"Mi Emprendimiento","desc":"Panel del mes, presupuestos, ventas, clientes, proveedores, stock y ganancias.","tags":["Presupuestos","Stock"],"url":"negocios/emprendimiento/"}
+  ]
+}
